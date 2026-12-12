@@ -1,0 +1,44 @@
+{
+  "name": "ai-cms",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n main,display,ui -c cyan,green,yellow \"npm run dev:main\" \"npm run dev:display\" \"npm run dev:ui\"",
+    "dev:main": "tsx watch src/apps/main/server.ts",
+    "dev:display": "tsx watch src/apps/display/server.ts",
+    "dev:ui": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "db:up": "node -e \"console.log('Level 1: SQLite only — no Docker needed')\"",
+    "doctor": "tsx scripts/doctor.ts",
+    "mcp": "tsx src/mcp/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^9.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.1",
+    "uuid": "^10.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.10",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.2",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/uuid": "^10.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "concurrently": "^8.2.2",
+    "tsx": "^4.14.1",
+    "typescript": "^5.5.2",
+    "vite": "^5.3.1",
+    "vitest": "^1.6.0"
+  }
+}

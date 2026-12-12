@@ -1,0 +1,18 @@
+{
+  "name": "revenue-dashboard",
+  "type": "dashboard",
+  "contractVersion": "1",
+  "renderer": "function",
+  "props": {
+    "data": "Row[]",
+    "range": "DateRange"
+  },
+  "events": {
+    "pointSelected": "Row",
+    "rangeChanged": "DateRange"
+  },
+  "capabilities": [],
+  "libraries": [
+    { "name": "chart-lib", "version": "4.2.1" }
+  ]
+}

@@ -1,0 +1,28 @@
+%% Plain-language big picture
+flowchart TD
+  People["People<br/>Editors and admins"] --> Control
+  AI["AI helper<br/>Writes the pages"] --> Connector
+  SignIn["Sign-in<br/>Microsoft Entra"] -.-> Main
+
+  subgraph Main["Main app (one Azure App Service)"]
+    Control["Control room<br/>Review and settings"]
+    Connector["AI connector<br/>Claude's way in"]
+    Inspector["Safety inspector<br/>Checks each page"]
+  end
+
+  Main --> DB["Filing cabinet<br/>Azure SQL (schema aicms)"]
+  Main --> Blob["Storage room<br/>Azure Blob Storage"]
+  Main --> KV["Key safe<br/>Azure Key Vault"]
+  Blob --> Display["Display site<br/>Second small app"]
+  Display --> Apps["Your web apps<br/>Pages appear here"]
+
+%% Technical view: renderer routing
+flowchart LR
+  Pub["publish_files"] --> Check["Checker<br/>validate, transform, sign"]
+  Check -->|strict subset| Spec["Spec renderer (native)"]
+  Check -->|needs logic| Fn["Sandboxed pure function"]
+  Check -->|needs arbitrary JS| Frame["Iframe on display origin"]
+  Check -->|fails| Rej["Rejected + diagnostics -> author repairs"]
+  Spec <--> Host["Host app: props in, events out"]
+  Fn <--> Host
+  Frame <--> Host

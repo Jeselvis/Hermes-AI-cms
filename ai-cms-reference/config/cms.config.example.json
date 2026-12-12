@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "renderers": {
+    "spec":     { "enabled": true },
+    "function": { "enabled": true, "cpuBudgetMs": 50, "memoryLimitMb": 32, "maxBundleKb": 256 },
+    "iframe":   { "enabled": true, "sandbox": "allow-scripts", "maxBundleKb": 1024 }
+  },
+  "routing": {
+    "order": ["spec", "function", "iframe"],
+    "onFail": "reject"
+  },
+  "checker": {
+    "profile": "strict",
+    "rules": {
+      "ast-allowlist": "block",
+      "no-computed-global-access": "block",
+      "pinned-libraries-only": "block",
+      "accessibility": "warn",
+      "contrast": "warn"
+    },
+    "llmReviewer": { "enabled": true, "role": "advisory", "modelRef": "reviewer" },
+    "repairLoop": { "maxRetries": 3 },
+    "dynamicCheck": { "enabled": true, "headlessBrowser": false }
+  },
+  "capabilities": {
+    "default": [],
+    "networkAllowlist": [],
+    "requireApprovalFor": ["network", "dataStorage", "modelCalls", "connectors"]
+  },
+  "models": {
+    "author":   { "provider": "anthropic", "model": "<set at deploy>", "apiKeyRef": "keyvault:model-api-key" },
+    "reviewer": { "provider": "anthropic", "model": "<set at deploy>", "apiKeyRef": "keyvault:model-api-key" },
+    "fake": false
+  },
+  "hosting": {
+    "displayOrigin": "https://<display-host>",
+    "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'",
+    "signingKeyRef": "keyvault:bundle-signing-key"
+  },
+  "access": {
+    "roles": ["viewer", "editor", "publisher", "admin"],
+    "defaultSharing": "private"
+  },
+  "types": [
+    { "name": "dashboard", "defaultRenderer": "spec", "allowedRenderers": ["spec", "function"] },
+    { "name": "landing-page", "defaultRenderer": "spec", "allowedRenderers": ["spec", "iframe"] },
+    { "name": "interactive-tool", "defaultRenderer": "iframe", "allowedRenderers": ["iframe"] }
+  ]
+}

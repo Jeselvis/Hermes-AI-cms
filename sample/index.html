@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI CMS — Sample</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: 48px 1fr;
+    height: 100vh;
+    overflow: hidden;
+    background: #f8f9fa;
+    color: #1a1a2e;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    background: #1a1a2e;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    font-size: 0.85rem;
+  }
+
+  header strong { font-size: 0.95rem; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+  .pill-ok { background: #14532d; color: #86efac; }
+  .pill-err { background: #7f1d1d; color: #fca5a5; }
+  .pill-loading { background: #374151; color: #d1d5db; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  nav {
+    padding: 16px 12px;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: auto;
+    background: #fff;
+  }
+
+  .nav-section { font-size: 0.65rem; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; padding: 0 8px; margin-bottom: 6px; margin-top: 16px; }
+  .nav-section:first-child { margin-top: 0; }
+
+  .page-item {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: #374151;
+    text-decoration: none;
+    margin-bottom: 2px;
+  }
+  .page-item:hover { background: #f3f4f6; }
+  .page-item.active { background: #ede9fe; color: #5b21b6; font-weight: 500; }
+
+  .page-meta { font-size: 0.68rem; color: #9ca3af; margin-top: 2px; }
+  .page-item.active .page-meta { color: #a78bfa; }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+
+  .preview-bar strong { color: #111827; font-size: 0.85rem; }
+
+  .url-pill {
+    display: inline-block;
+    background: #f3f4f6;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-family: monospace;
+    color: #4b5563;
+    margin-left: auto;
+  }
+
+  iframe {
+    flex: 1;
+    border: none;
+    background: #fff;
+  }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    gap: 8px;
+  }
+  .empty-state svg { opacity: .3; }
+  .empty-state p { font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>AI CMS</strong>
+  <span style="color:#6b7280">/ sample</span>
+  <span id="health-pill" class="pill pill-loading"><span class="dot"></span> checking…</span>
+</header>
+
+<nav>
+  <div class="nav-section">Pages</div>
+  <div id="page-list"><div style="padding:8px 10px;font-size:.8rem;color:#9ca3af">Loading…</div></div>
+
+  <div class="nav-section">Sample bundles</div>
+  <div id="sample-item" class="page-item active" onclick="showSample()">
+    Revenue Dashboard
+    <div class="page-meta">sample · iframe bundle</div>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="preview-bar">
+    <strong id="preview-title">Revenue Dashboard</strong>
+    <span class="url-pill" id="preview-url">localhost:3001/sample/bundle.html</span>
+  </div>
+  <iframe id="preview" src="http://localhost:3001/sample/bundle.html" title="Preview"></iframe>
+</main>
+
+<script>
+  const API = 'http://localhost:3000';
+
+  // Health check
+  fetch(`${API}/api/health`)
+    .then(r => r.json())
+    .then(d => {
+      const pill = document.getElementById('health-pill');
+      pill.className = 'pill pill-ok';
+      pill.innerHTML = `<span class="dot"></span> API ok · level ${d.storageLevel}${d.devLogin ? ' · dev login' : ''}`;
+    })
+    .catch(() => {
+      const pill = document.getElementById('health-pill');
+      pill.className = 'pill pill-err';
+      pill.innerHTML = `<span class="dot"></span> API unreachable`;
+    });
+
+  // Pages list
+  fetch(`${API}/api/pages`)
+    .then(r => r.json())
+    .then(({ pages }) => {
+      const list = document.getElementById('page-list');
+      if (!pages || pages.length === 0) {
+        list.innerHTML = '<div style="padding:8px 10px;font-size:.8rem;color:#9ca3af">No pages</div>';
+        return;
+      }
+      list.innerHTML = '';
+      pages.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'page-item';
+        el.innerHTML = `${p.title}<div class="page-meta">${p.status} · ${p.slug}</div>`;
+        el.onclick = () => selectPage(p, el);
+        list.appendChild(el);
+      });
+    })
+    .catch(() => {
+      document.getElementById('page-list').innerHTML =
+        '<div style="padding:8px 10px;font-size:.8rem;color:#ef4444">Failed to load</div>';
+    });
+
+  function clearActive() {
+    document.querySelectorAll('.page-item').forEach(e => e.classList.remove('active'));
+  }
+
+  function selectPage(p, el) {
+    clearActive();
+    el.classList.add('active');
+    document.getElementById('preview-title').textContent = p.title;
+    document.getElementById('preview-url').textContent = `No bundle yet — Milestone 2`;
+    // Show placeholder until bundles are ready
+    const iframe = document.getElementById('preview');
+    iframe.srcdoc = `
+      <style>
+        body { font-family: -apple-system,sans-serif; display:flex; align-items:center;
+               justify-content:center; height:100vh; margin:0; background:#f9fafb; color:#6b7280; }
+        .box { text-align:center; }
+        h2 { font-size:1.1rem; color:#111827; margin-bottom:8px; }
+        p { font-size:.85rem; }
+        code { background:#f3f4f6; padding:2px 6px; border-radius:4px; font-size:.8rem; color:#4b5563; }
+      </style>
+      <div class="box">
+        <h2>${p.title}</h2>
+        <p>No bundle yet. Bundles are served from Milestone 2.</p>
+        <p style="margin-top:8px">Page ID: <code>${p.id}</code> · Status: <code>${p.status}</code></p>
+      </div>`;
+    iframe.removeAttribute('src');
+  }
+
+  function showSample() {
+    clearActive();
+    document.getElementById('sample-item').classList.add('active');
+    document.getElementById('preview-title').textContent = 'Revenue Dashboard';
+    document.getElementById('preview-url').textContent = 'localhost:3001/sample/bundle.html';
+    const iframe = document.getElementById('preview');
+    iframe.removeAttribute('srcdoc');
+    iframe.src = 'http://localhost:3001/sample/bundle.html';
+  }
+</script>
+
+</body>
+</html>
